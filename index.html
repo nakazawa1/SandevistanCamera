@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:; object-src 'none'; base-uri 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0d">
+  <meta name="description" content="人物だけを切り抜き、過去の姿をネオンの残像に。端末内で処理するリアルタイムカメラ。">
+  <title>SANDEVISTAN CAMERA</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 5l1-2h6l1 2h5v15H3V5z"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8a8 8 0 0 1 14-2l2 2M20 3v5h-5M20 16a8 8 0 0 1-14 2l-2-2M4 21v-5h5"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m-5-7a9 9 0 1 0 10 0"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2L4 14h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 17l5-5 4 4 4-6 5 7"/><circle cx="8" cy="8" r="1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V2m-5 5l5-5 5 5M5 10H3v12h18V10h-2"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>SANDEVISTAN <span>CAMERA</span></h1><p>REALTIME AFTERIMAGE SYSTEM</p></div></div>
+    <div class="header-tools"><span class="local-tag"><span></span> ON DEVICE</span><button class="icon-button" id="settingsButton" aria-label="設定を開く" aria-controls="settingsPanel" aria-expanded="false"><svg><use href="#i-settings"/></svg></button></div>
+  </header>
+
+  <main class="workspace">
+    <section class="camera-workspace" aria-label="カメラと撮影操作">
+      <div class="monitor-head"><span><span class="status-dot" id="liveDot"></span><b id="sourceLabel">CAMERA OFFLINE</b></span><span id="fpsReadout">— FPS <span>/ — AI</span></span></div>
+      <div class="screen" id="screen">
+        <video id="cameraVideo" autoplay playsinline muted aria-hidden="true"></video>
+        <canvas id="output" width="960" height="540" aria-label="エフェクト適用後のカメラ映像"></canvas>
+        <span class="frame-corner tl" aria-hidden="true"></span><span class="frame-corner tr" aria-hidden="true"></span><span class="frame-corner bl" aria-hidden="true"></span><span class="frame-corner br" aria-hidden="true"></span>
+        <div class="idle-screen" id="idleScreen">
+          <div class="idle-symbol" aria-hidden="true"><span></span><span></span><span></span><svg><use href="#i-bolt"/></svg></div>
+          <p class="eyebrow">BEYOND THE SPEED OF NOW</p>
+          <h2>時間を、<br><em>置き去りに。</em></h2>
+          <p class="idle-description">動いたその場所に、もう一人の自分を。<br>人物だけを切り抜く、リアルタイム残像カメラ。</p>
+          <button class="primary-button" id="startCamera"><svg><use href="#i-camera"/></svg>カメラを起動</button>
+          <button class="text-button" id="startDemo">カメラなしでデモを見る</button>
+          <p class="privacy-note">映像は端末内で処理されます</p>
+        </div>
+        <div class="screen-hud" id="screenHud" hidden><span class="hud-chip" id="effectBadge">SANDEVISTAN READY</span><span class="hud-chip" id="recordTime" hidden>● REC 00:00</span></div>
+        <div class="screen-bottom" id="screenBottom" hidden><span id="trackingLabel">人物を探しています</span><span id="bufferLabel">00 ECHOES</span></div>
+        <div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
+      </div>
+      <div class="monitor-foot"><span id="statusText" role="status">カメラを起動して、画面の中で動いてください。</span><button class="text-button" id="stopCamera" hidden>停止</button></div>
+      <div class="activation-strip">
+        <div><span class="eyebrow">NEURAL LINK</span><strong id="activationTitle">システム待機中</strong></div>
+        <button class="activate-button" id="effectButton" aria-pressed="false"><svg><use href="#i-bolt"/></svg><span>サンデヴィスタン発動</span></button>
+      </div>
+      <div class="capture-dock">
+        <div class="dock-group"><button class="dock-button" id="snapshotButton" disabled><svg><use href="#i-camera"/></svg><span>静止画</span></button><button class="dock-button" id="flipButton" disabled><svg><use href="#i-flip"/></svg><span>切り替え</span></button></div>
+        <div class="record-control"><button class="record-button" id="recordButton" aria-label="録画開始" disabled><span></span></button><span id="recordLabel">録画</span></div>
+        <div class="dock-group right"><label class="speed-control"><span>スロー再生</span><select id="slowSpeed" aria-label="スロー再生と書き出しの速度"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label><button class="dock-button" id="galleryButton" disabled><svg><use href="#i-gallery"/></svg><span>プレビュー</span></button></div>
+      </div>
+      <p class="capture-note" id="captureNote">音声なし · スロー再生は撮影後に適用 · 1クリップ最大2分</p>
+      <p class="capture-note" id="slowNote" role="status"></p>
+    </section>
+
+    <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+    <aside class="settings-panel" id="settingsPanel" hidden aria-label="エフェクト設定">
+      <div class="panel-heading"><div><p class="eyebrow">SYSTEM CONFIGURATION</p><h2>エフェクト設定</h2></div><button class="icon-button" id="closeSettings" aria-label="設定を閉じる"><svg><use href="#i-close"/></svg></button></div>
+      <div class="panel-scroll">
+        <fieldset><legend>AFTERIMAGES <span>残像</span></legend>
+          <label class="slider-field" for="ghostCount"><span>残像数 <output for="ghostCount" id="ghostCountValue">8体</output></span><input id="ghostCount" type="range" min="1" max="20" value="8"></label>
+          <label class="slider-field" for="interval"><span>生成間隔 <output for="interval" id="intervalValue">130 ms</output></span><input id="interval" type="range" min="50" max="600" step="10" value="130"></label>
+          <label class="slider-field" for="duration"><span>持続時間 <output for="duration" id="durationValue">1.8 s</output></span><input id="duration" type="range" min="300" max="5000" step="100" value="1800"></label>
+          <label class="slider-field" for="opacity"><span>透明度 <output for="opacity" id="opacityValue">70%</output></span><input id="opacity" type="range" min="10" max="100" step="5" value="70"></label>
+        </fieldset>
+        <fieldset><legend>CHROMATICS <span>カラー</span></legend>
+          <label class="select-field" for="palette"><span>カラーパレット</span><select id="palette"><option value="spectrum">Sandevistan / スペクトラム</option><option value="toxic">Toxic / グリーン</option><option value="ultraviolet">Ultraviolet / パープル</option><option value="custom">Custom / カスタム</option></select></label>
+          <div class="color-row"><div class="palette-preview" id="palettePreview" aria-label="残像色のプレビュー"></div><label class="custom-color" title="カスタムカラー"><input type="color" id="customColor" value="#5cff94" aria-label="カスタムカラーの基準色"><span>色を選ぶ</span></label></div>
+          <label class="toggle-field"><span>輪郭の発光<small>輪郭を保った控えめなグロー</small></span><input type="checkbox" id="glow"><span class="switch" aria-hidden="true"></span></label>
+        </fieldset>
+        <fieldset><legend>MOTION <span>動き</span></legend>
+          <label class="toggle-field"><span>移動速度に連動<small>速い動きほど生成間隔を短縮</small></span><input type="checkbox" id="speedGate" checked><span class="switch" aria-hidden="true"></span></label>
+          <label class="slider-field" for="sensitivity"><span>静止判定のしきい値 <output for="sensitivity" id="sensitivityValue">6%</output></span><input id="sensitivity" type="range" min="2" max="25" step="1" value="6"></label>
+          <p class="field-note">値を上げると、小さな動きやマスクの揺れによる重複を抑えます。カメラを固定すると残像が鮮明になります。</p>
+        </fieldset>
+        <fieldset><legend>PERFORMANCE <span>処理品質</span></legend>
+          <div class="quality-options" role="group" aria-label="品質モード"><button data-mode="light" aria-pressed="false">軽量</button><button data-mode="standard" aria-pressed="true">標準</button><button data-mode="high" aria-pressed="false">高画質</button></div>
+          <label class="select-field" for="targetFps"><span>カメラ要求 / 描画上限</span><select id="targetFps"><option value="30">30 FPS（標準）</option><option value="60">60 FPS（対応環境）</option></select></label>
+          <p class="field-note" id="cameraFpsNote"></p>
+          <label class="select-field" for="segResolution"><span>認識の入力解像度（長辺）</span><select id="segResolution"><option value="192">192 px</option><option value="256">256 px</option><option value="320" selected>320 px</option><option value="512">512 px</option></select></label>
+          <label class="slider-field" for="segHz"><span>人物認識の頻度 <output for="segHz" id="segHzValue">15 Hz</output></span><input id="segHz" type="range" min="5" max="30" value="15"></label>
+          <label class="toggle-field"><span>FPSを表示</span><input type="checkbox" id="showFps" checked><span class="switch" aria-hidden="true"></span></label>
+          <p class="field-note" id="performanceNote">描画は30 FPS目標。人物認識は独立して実行します。</p>
+        </fieldset>
+        <button class="reset-button" id="resetSettings">設定を初期値に戻す</button>
+      </div>
+      <div class="panel-footer"><span class="mini-lock" aria-hidden="true">◇</span> 映像のアップロードなし / LOCAL ONLY</div>
+    </aside>
+  </main>
+  <footer class="page-footer"><span>LEAVE YOUR ECHO.</span><span>ORIGINAL CAMERA EXPERIMENT <b> / </b> v1.1</span></footer>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog class="media-dialog" id="mediaDialog" aria-labelledby="mediaTitle">
+    <div class="dialog-heading"><div><p class="eyebrow">CAPTURE REVIEW</p><h2 id="mediaTitle">撮影プレビュー</h2></div><button class="icon-button" id="closeMedia" aria-label="プレビューを閉じる"><svg><use href="#i-close"/></svg></button></div>
+    <video id="previewVideo" playsinline controls loop hidden></video><img id="previewImage" alt="撮影した静止画" hidden>
+    <p id="mediaInfo"></p>
+    <p class="field-note" id="mediaFpsInfo" hidden></p>
+    <div class="media-actions"><a class="primary-button" id="saveMedia" download><svg><use href="#i-download"/></svg>保存</a><button class="secondary-button" id="shareMedia"><svg><use href="#i-share"/></svg>共有</button></div>
+    <button class="secondary-button slow-export" id="exportSlow" hidden>スロー動画を書き出す</button>
+    <button class="text-button" id="cancelExport" hidden>書き出しを中止</button>
+    <p class="field-note" id="exportHelp">iPhoneでは「共有」から「ビデオを保存」を選べます。保存先は端末の共有メニューに依存します。</p>
+  </dialog>
+</body>
+</html>
